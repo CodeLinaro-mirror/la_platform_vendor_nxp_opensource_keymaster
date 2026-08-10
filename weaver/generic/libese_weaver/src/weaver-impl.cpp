@@ -265,24 +265,29 @@ Status_Weaver WeaverImpl::DeInit() {
 
 Status_Weaver WeaverImpl::getSlotThrottleValue(uint32_t slotId, int64_t *throttleTimeoutValue) {
   Status_Weaver status = WEAVER_STATUS_FAILED;
+  RETURN_IF_NULL(mParser, WEAVER_STATUS_FAILED, "Parser is NULL");
+  RETURN_IF_NULL(mTransport, WEAVER_STATUS_FAILED, "Transport is NULL");
   std::vector<uint8_t> cmd;
   std::vector<uint8_t> resp;
-    if (mParser->FrameGetDataCmd(WeaverParserImpl::sThrottleGetDataP1, (uint8_t)slotId,
-                                       cmd) &&
-              (mTransport->Send(cmd, resp))) {
-              GetDataRespInfo getDataInfo;
-              status = mParser->ParseGetDataInfo(std::move(resp), getDataInfo);
-              if ( status == WEAVER_STATUS_OK) {
-                  /* convert timeout from getDataInfo sec to millisecond assign same to read
-                   * response */
-                  *throttleTimeoutValue =
-                      static_cast<int64_t>(getDataInfo.timeout) * 1000;
-              }
-      } else {
-        LOG_E(TAG, "Failed to fetch throttle value using getDataCmd");
-      }
+  if (mParser->FrameGetDataCmd(WeaverParserImpl::sThrottleGetDataP1,
+                               (uint8_t)(slotId & 0xFFU), cmd) &&
+      (mTransport->Send(cmd, resp))) {
+    GetDataRespInfo getDataInfo;
+    status = mParser->ParseGetDataInfo(std::move(resp), getDataInfo);
+    if (status == WEAVER_STATUS_OK) {
+      /* convert timeout from getDataInfo sec to millisecond assign same to read
+       * response */
+      *throttleTimeoutValue = static_cast<int64_t>(getDataInfo.timeout) * 1000;
+    }
+  } else {
+    LOG_E(TAG, "Failed to fetch throttle value using getDataCmd");
+  }
       return status;
 }
 void WeaverImpl::setSessionTimeoutValue(std::optional<std::chrono::milliseconds> value) {
-  mTransport->setAppletSessionTimeoutValue(value);
+  if (mTransport != NULL) {
+    mTransport->setAppletSessionTimeoutValue(value);
+  } else {
+    LOG_E(TAG, "%s: mTransport is NULL", __func__);
+  }
 }

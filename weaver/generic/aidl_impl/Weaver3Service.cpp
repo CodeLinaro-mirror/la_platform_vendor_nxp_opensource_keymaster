@@ -24,27 +24,39 @@
 using Weaver3 = ::aidl::android::hardware::weaver::Weaver3;
 
 int main() {
+  ALOGI("Starting up Weaver3 Service");
+
+  ABinderProcess_setThreadPoolMaxThreadCount(0);
+
+  std::shared_ptr<Weaver3> weaver3_instance = nullptr;
   try {
-    ALOGI("Staring up Weaver3 service");
-    ABinderProcess_setThreadPoolMaxThreadCount(0);
-    std::shared_ptr<Weaver3> weaver3 =
-        ndk::SharedRefBase::make<Weaver3>();
-
-    const std::string instance =
-        std::string() + Weaver3::descriptor + "/default";
-    binder_status_t status =
-        AServiceManager_addService(weaver3->asBinder().get(), instance.c_str());
-    CHECK(status == STATUS_OK);
-
-    ABinderProcess_joinThreadPool();
-  } catch (std::__1::ios_base::failure& e) {
-      ALOGE("ios failure Exception occurred = %s ", e.what());
-  } catch (std::__1::system_error& e) {
-      ALOGE("system error Exception occurred = %s ", e.what());
-  } catch (std::bad_array_new_length& e) {
-      ALOGE("bad_array_new_length error Exception occurred = %s ", e.what());
-  } catch (std::length_error& e) {
-      ALOGE("length_error Exception occurred = %s ", e.what());
+    weaver3_instance = ndk::SharedRefBase::make<Weaver3>();
+  } catch (const std::exception &e) {
+    ALOGE("Exception during Weaver3 creation: %s", e.what());
+    return -1;
   }
-  return -1; // Should never be reached
+
+  if (weaver3_instance == nullptr) {
+    ALOGE("Failed to create Weaver3 instance");
+    return -1;
+  }
+
+  std::string instance;
+  try {
+    instance = std::string() + Weaver3::descriptor + "/default";
+  } catch (const std::exception &e) {
+    ALOGE("Exception during instance string creation: %s", e.what());
+    return -1;
+  }
+
+  binder_status_t status = AServiceManager_addService(
+      weaver3_instance->asBinder().get(), instance.c_str());
+
+  CHECK(status == STATUS_OK);
+  ALOGI("Weaver3 Service registered successfully");
+  ABinderProcess_joinThreadPool();
+
+  // Should never reach here
+  ALOGE("ABinderProcess_joinThreadPool returned unexpectedly");
+  return -1;
 }

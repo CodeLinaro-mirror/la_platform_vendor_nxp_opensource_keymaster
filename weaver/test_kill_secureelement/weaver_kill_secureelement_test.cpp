@@ -83,10 +83,11 @@ static int GetSecureElementServicePid() {
     std::string pid_str;
     const std::string command = "dumpsys --pid " + std::string(SECURE_ELEMENT_SERVICE_NAME);
     if (RunCommand(command, pid_str)) {
-        pid_str.erase(pid_str.find_last_not_of(" \n\r\t") + 1);
-        if (!pid_str.empty() && std::all_of(pid_str.begin(), pid_str.end(), ::isdigit)) {
-            return atoi(pid_str.c_str());
-        }
+      pid_str.erase(pid_str.find_last_not_of(" \n\r\t") + 1);
+      if (!pid_str.empty() &&
+          std::all_of(pid_str.begin(), pid_str.end(), ::isdigit)) {
+        return atoi(pid_str.c_str());
+      }
     }
     return -1;
 }

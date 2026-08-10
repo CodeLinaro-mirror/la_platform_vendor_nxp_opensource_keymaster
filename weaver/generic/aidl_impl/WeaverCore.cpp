@@ -86,13 +86,16 @@ ScopedAStatus WeaverCore::read(int32_t in_slotId, const vector<uint8_t>& in_key,
     return ScopedAStatus::fromServiceSpecificErrorWithMessage(
         IWeaver::STATUS_FAILED, "Weaver interface not defined");
   }
-  memset(out_response, 0, sizeof(WeaverReadResponse));
+  if (in_slotId < 0) {
+    return ScopedAStatus::fromServiceSpecificErrorWithMessage(
+        IWeaver::STATUS_FAILED, "Invalid slot id passed");
+  }
 
   ReadRespInfo readInfo;
   ScopedAStatus retStatus;
   Status_Weaver status;
 
-  status = pInterface->Read(in_slotId, in_key, readInfo);
+  status = pInterface->Read(static_cast<uint32_t>(in_slotId), in_key, readInfo);
   switch (status) {
     case WEAVER_STATUS_OK:
       ALOGD("Read slot %d OK", in_slotId);
@@ -132,11 +135,16 @@ ScopedAStatus WeaverCore::write(int32_t in_slotId,
     return ScopedAStatus::fromServiceSpecificErrorWithMessage(
         IWeaver::STATUS_FAILED, "Invalid parameters passed");
   }
+  if (in_slotId < 0) {
+    return ScopedAStatus::fromServiceSpecificErrorWithMessage(
+        IWeaver::STATUS_FAILED, "Invalid slot id passed");
+  }
   if (pInterface == NULL) {
     return ScopedAStatus::fromServiceSpecificErrorWithMessage(
         IWeaver::STATUS_FAILED, "WeaverCore interface not defined");
   }
-  if (pInterface->Write(in_slotId, in_key, in_value) == WEAVER_STATUS_OK) {
+  if (pInterface->Write((uint32_t)in_slotId, in_key, in_value) ==
+      WEAVER_STATUS_OK) {
     ALOGD("Write slot %d OK", in_slotId);
     return ScopedAStatus::ok();
   } else {
@@ -148,22 +156,39 @@ ScopedAStatus WeaverCore::write(int32_t in_slotId,
 ScopedAStatus WeaverCore::warmUp() {
     ALOGI("warmup");
 
-    pInterface->setSessionTimeoutValue(WARMUP_IDLE_TIMEOUT_VALUE);
+    if (pInterface != NULL) {
+      pInterface->setSessionTimeoutValue(WARMUP_IDLE_TIMEOUT_VALUE);
+    } else {
+      ALOGE("%s: Weaver interface not defined", __func__);
+    }
 
     // Reusing getConfig() to open the session/channel
     WeaverConfig out_config;
     auto status = getConfig(&out_config);
 
     // let transport layer use the default timeout value
-    pInterface->setSessionTimeoutValue(std::nullopt);
+    if (pInterface != NULL) {
+      pInterface->setSessionTimeoutValue(std::nullopt);
+    } else {
+      ALOGE("%s: Weaver interface not defined", __func__);
+    }
     return status;
 }
 
 ScopedAStatus WeaverCore::getTimeout(int32_t in_slotId, int64_t* _aidl_return) {
 
-    if(pInterface->getSlotThrottleValue(in_slotId, _aidl_return) != WEAVER_STATUS_OK) {
-      return ScopedAStatus::fromExceptionCode(EX_ILLEGAL_ARGUMENT);
-    }
+  if (in_slotId < 0) {
+    ALOGE("%s: invalid slot id (%d)", __func__, in_slotId);
+    return ScopedAStatus::fromExceptionCode(EX_ILLEGAL_ARGUMENT);
+  }
+  if (pInterface == NULL) {
+    ALOGE("%s: Weaver interface not defined", __func__);
+    return ScopedAStatus::fromExceptionCode(EX_ILLEGAL_ARGUMENT);
+  }
+  if (pInterface->getSlotThrottleValue((uint32_t)in_slotId, _aidl_return) !=
+      WEAVER_STATUS_OK) {
+    return ScopedAStatus::fromExceptionCode(EX_ILLEGAL_ARGUMENT);
+  }
     return ScopedAStatus::ok();
 }
 

@@ -30,11 +30,11 @@ enum Status_Weaver {
 
 typedef struct SlotInfo {
   /** The number of slots available. */
-  uint32_t slots;
+  int32_t slots;
   /** The number of bytes used for a key. */
-  uint32_t keySize;
+  int32_t keySize;
   /** The number of bytes used for a value. */
-  uint32_t valueSize;
+  int32_t valueSize;
 } SlotInfo;
 
 typedef struct ReadRespInfo {

@@ -68,7 +68,7 @@ std::once_flag WeaverParserImpl::s_instanceFlag;
 #define SLOT_ID_INDEX 0 // Index of slotId in getSlot response
 
 /* For bit shifting mask */
-#define SHIFT_MASK 0xff
+#define SHIFT_MASK 0xFFU
 #define BYTE3_MSB_POS 8
 #define BYTE2_MSB_POS 16
 #define BYTE1_MSB_POS 24
@@ -164,12 +164,13 @@ bool WeaverParserImpl::FrameReadCmd(uint32_t slotId,
   request.push_back(INS_READ);
   request.push_back(P1);
   request.push_back(P2);
-  request.push_back(sizeof(uint32_t) + key.size()); // LC
+  request.push_back(
+      static_cast<uint8_t>((sizeof(uint32_t) + key.size()) & SHIFT_MASK)); // LC
   /* convert and insert 4 Byte integer slot id as byte by byte to vector */
   request.push_back(SHIFT_MASK & (slotId >> BYTE1_MSB_POS));
-  request.push_back(SHIFT_MASK & (slotId >> BYTE2_MSB_POS));
-  request.push_back(SHIFT_MASK & (slotId >> BYTE3_MSB_POS));
-  request.push_back(SHIFT_MASK & slotId);
+  request.push_back((uint8_t)((slotId >> BYTE2_MSB_POS) & SHIFT_MASK));
+  request.push_back((uint8_t)((slotId >> BYTE3_MSB_POS) & SHIFT_MASK));
+  request.push_back((uint8_t)(slotId & SHIFT_MASK));
   request.insert(std::end(request), std::begin(key), std::end(key));
   request.push_back(LE);
   LOG_D(TAG, "Exit");
@@ -197,12 +198,13 @@ bool WeaverParserImpl::FrameWriteCmd(uint32_t slotId,
   request.push_back(INS_WRITE);
   request.push_back(P1);
   request.push_back(P2);
-  request.push_back(sizeof(uint32_t) + key.size() + value.size()); // LC
+  request.push_back(static_cast<uint8_t>(
+      (sizeof(uint32_t) + key.size() + value.size()) & SHIFT_MASK)); // LC
   /* convert and insert 4 Byte integer slot id as byte by byte to vector */
   request.push_back(SHIFT_MASK & (slotId >> BYTE1_MSB_POS));
-  request.push_back(SHIFT_MASK & (slotId >> BYTE2_MSB_POS));
-  request.push_back(SHIFT_MASK & (slotId >> BYTE3_MSB_POS));
-  request.push_back(SHIFT_MASK & slotId);
+  request.push_back((uint8_t)((slotId >> BYTE2_MSB_POS) & SHIFT_MASK));
+  request.push_back((uint8_t)((slotId >> BYTE3_MSB_POS) & SHIFT_MASK));
+  request.push_back((uint8_t)(slotId & SHIFT_MASK));
   request.insert(std::end(request), std::begin(key), std::end(key));
   request.insert(std::end(request), std::begin(value), std::end(value));
   request.push_back(LE);
