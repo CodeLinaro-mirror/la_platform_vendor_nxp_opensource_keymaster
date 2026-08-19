@@ -19,8 +19,6 @@
 
 #include <aidl/android/hardware/weaver/BnWeaver.h>
 #include "WeaverCore.h"
-#include <weaver-impl.h>
-#include <weaver_interface.h>
 
 namespace aidl {
 namespace android {

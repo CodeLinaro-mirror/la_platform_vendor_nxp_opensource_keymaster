@@ -28,12 +28,10 @@ using ::aidl::android::hardware::weaver::IWeaver;
 using ::ndk::ScopedAStatus;
 using std::vector;
 
-// Methods from ::android::hardware::weaver::IWeaver follow.
-
 WeaverCore::WeaverCore() {
   ALOGD("WeaverCore Constructor");
   pInterface = WeaverImpl::getInstance();
-  if (pInterface != NULL) {
+  if (pInterface != nullptr) {
     pInterface->Init();
   } else {
     ALOGE("Failed to get WeaverCore Interface");
@@ -48,7 +46,6 @@ ScopedAStatus WeaverCore::getConfig(WeaverConfig* out_config) {
     return ScopedAStatus::fromServiceSpecificErrorWithMessage(
         IWeaver::STATUS_FAILED, "Null pointer passed");
   }
-  memset(out_config, 0, sizeof(WeaverConfig));
 
   if (pInterface == NULL) {
     return ScopedAStatus::fromServiceSpecificErrorWithMessage(
@@ -154,8 +151,6 @@ ScopedAStatus WeaverCore::write(int32_t in_slotId,
 }
 
 ScopedAStatus WeaverCore::warmUp() {
-    ALOGI("warmup");
-
     if (pInterface != NULL) {
       pInterface->setSessionTimeoutValue(WARMUP_IDLE_TIMEOUT_VALUE);
     } else {
@@ -175,7 +170,7 @@ ScopedAStatus WeaverCore::warmUp() {
     return status;
 }
 
-ScopedAStatus WeaverCore::getTimeout(int32_t in_slotId, int64_t* _aidl_return) {
+ScopedAStatus WeaverCore::getTimeout(int32_t in_slotId, int64_t* out_response) {
 
   if (in_slotId < 0) {
     ALOGE("%s: invalid slot id (%d)", __func__, in_slotId);
@@ -185,7 +180,7 @@ ScopedAStatus WeaverCore::getTimeout(int32_t in_slotId, int64_t* _aidl_return) {
     ALOGE("%s: Weaver interface not defined", __func__);
     return ScopedAStatus::fromExceptionCode(EX_ILLEGAL_ARGUMENT);
   }
-  if (pInterface->getSlotThrottleValue((uint32_t)in_slotId, _aidl_return) !=
+  if (pInterface->getSlotThrottleValue((uint32_t)in_slotId, out_response) !=
       WEAVER_STATUS_OK) {
     return ScopedAStatus::fromExceptionCode(EX_ILLEGAL_ARGUMENT);
   }

@@ -21,8 +21,6 @@
 #include <weaver-impl.h>
 #include <weaver_interface.h>
 
-#include <chrono>
-
 namespace aidl {
 namespace android {
 namespace hardware {

@@ -22,6 +22,9 @@
 #include <log/log.h>
 #include <string.h>
 
+#define APP_NOT_FOUND_SW1 0x6A
+#define APP_NOT_FOUND_SW2 0x82
+
 #define __FILENAME__                                                           \
   (strrchr(__FILE__, '/') ? strrchr(__FILE__, '/') + 1 : __FILE__)
 #define TAG "Weaver-1.0"

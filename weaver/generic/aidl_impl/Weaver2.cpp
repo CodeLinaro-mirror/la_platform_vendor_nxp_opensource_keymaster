@@ -17,8 +17,6 @@
  ******************************************************************************/
 #include "Weaver2.h"
 
-#include <log/log.h>
-
 namespace aidl {
 namespace android {
 namespace hardware {

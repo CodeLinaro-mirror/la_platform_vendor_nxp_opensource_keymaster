@@ -16,7 +16,6 @@
  *
  ******************************************************************************/
 #include "Weaver3.h"
-#include <log/log.h>
 
 namespace aidl {
 namespace android {
@@ -39,12 +38,14 @@ ScopedAStatus Weaver3::write(int32_t in_slotId, const vector<uint8_t> &in_key,
                             const vector<uint8_t> &in_value) {
   return weaverImpl_->write(in_slotId, in_key, in_value);
 }
-  ScopedAStatus Weaver3::warmUp() {
-    return weaverImpl_->warmUp();
-  }
-  ScopedAStatus Weaver3::getTimeout(int32_t in_slotId, int64_t* _aidl_return) {
-    return weaverImpl_->getTimeout(in_slotId, _aidl_return);
-  }
+
+ScopedAStatus Weaver3::warmUp() {
+  return weaverImpl_->warmUp();
+}
+
+ScopedAStatus Weaver3::getTimeout(int32_t in_slotId, int64_t* out_response) {
+  return weaverImpl_->getTimeout(in_slotId, out_response);
+}
 
 } // namespace weaver
 } // namespace hardware

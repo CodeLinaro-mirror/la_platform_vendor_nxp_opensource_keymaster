@@ -18,8 +18,6 @@
 #pragma once
 
 #include <aidl/android/hardware/weaver/BnWeaver.h>
-#include <weaver-impl.h>
-#include <weaver_interface.h>
 
 #include "WeaverCore.h"
 
