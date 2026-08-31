@@ -54,7 +54,7 @@ template <typename T>
 T toDecimalBigEndian(const std::vector<uint8_t>& data, size_t startIndex) {
     static_assert(std::is_integral_v<T>, "T must be an integral type.");
 
-    if (startIndex + sizeof(T) > data.size()) {
+    if ((data.size() > startIndex) && (sizeof(T) > (data.size() - startIndex))) {
         LOG_E(TAG, "Vector too small for the requested type.");
         return 0;
     }

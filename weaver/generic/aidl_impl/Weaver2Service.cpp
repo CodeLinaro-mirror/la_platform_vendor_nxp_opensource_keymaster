@@ -24,7 +24,7 @@
 
 using Weaver2 = ::aidl::android::hardware::weaver::Weaver2;
 
-int main() {
+int main() noexcept {
   ALOGI("Starting up Weaver2 Service");
 
   ABinderProcess_setThreadPoolMaxThreadCount(0);

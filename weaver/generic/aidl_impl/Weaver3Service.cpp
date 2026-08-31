@@ -23,7 +23,7 @@
 
 using Weaver3 = ::aidl::android::hardware::weaver::Weaver3;
 
-int main() {
+int main() noexcept {
   ALOGI("Starting up Weaver3 Service");
 
   ABinderProcess_setThreadPoolMaxThreadCount(0);

@@ -253,7 +253,7 @@ Status_Weaver WeaverParserImpl::ParseSlotInfo(std::vector<uint8_t> response,
   if (isSuccess(response)) {
     /* Read 2 bytes for number of slot as integer. Since Applet supports no of
      * slot as short*/
-    uint32_t slots = response.at(SLOT_ID_INDEX) << BYTE3_MSB_POS;
+    int32_t slots = response.at(SLOT_ID_INDEX) << BYTE3_MSB_POS;
     slots |= response.at(SLOT_ID_INDEX + 1);
     slotInfo.slots = slots;
     slotInfo.keySize = KEY_SIZE;
